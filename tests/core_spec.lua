@@ -200,6 +200,15 @@ test("dide sets the documented light background", function()
     eq(normal.fg, tonumber("2d2d2d", 16), "Normal fg should be the #2d2d2d from the colors table")
 end)
 
+test("comments use italic text at normal contrast", function()
+    vim.cmd.colorscheme("dide")
+    local normal = vim.api.nvim_get_hl(0, { name = "Normal" })
+    local comment = vim.api.nvim_get_hl(0, { name = "Comment" })
+    eq(comment.fg, normal.fg)
+    eq(comment.italic, true)
+    eq(comment.bg, nil)
+end)
+
 test("dide defines a contiguous semantic highlighting palette", function()
     vim.cmd.colorscheme("dide")
     local count = 0

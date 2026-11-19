@@ -160,7 +160,7 @@ require("lazy").setup({
         "lukas-reineke/indent-blankline.nvim",
         config = function()
             require("ibl").setup({
-                indent = { highlight = "Comment", char = "▏" },
+                indent = { char = "▏" },
                 scope = { enabled = false }
             })
             local hooks = require "ibl.hooks"

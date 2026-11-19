@@ -48,6 +48,11 @@ test("dide is the active colorscheme", function()
     eq(vim.g.colors_name, "dide")
 end)
 
+test("indent guides use the muted gray foreground", function()
+    local guide = vim.api.nvim_get_hl(0, { name = "@ibl.indent.char.1", link = false })
+    eq(guide.fg, 0x808080)
+end)
+
 -- ------------------------------------------------------------------- keymaps
 
 test("habit-breaker keys are bound", function()

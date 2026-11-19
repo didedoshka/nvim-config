@@ -84,6 +84,7 @@ local function set_groups()
         CursorLine = { bg = colors.line },
         CursorLineNr = { fg = colors.accent, bg = colors.line },
         LineNr = { fg = colors.guide_normal },
+        IblIndent = { fg = colors.gray6 },
 
         Directory = { fg = colors.func },
         ErrorMsg = { fg = colors.error },
@@ -118,7 +119,7 @@ local function set_groups()
         Visual = { bg = colors.gray10 },
         WarningMsg = { fg = colors.warning },
 
-        Comment = { fg = colors.comment, italic = true },
+        Comment = { fg = colors.fg, italic = true },
         Constant = { link = "String" },
         String = { fg = colors.fg, bold = true },
         Identifier = { fg = colors.entity },
