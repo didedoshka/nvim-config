@@ -42,6 +42,45 @@ test("custom filetype rules match", function()
     eq(vim.filetype.match({ filename = "widget.h.inc" }), "cpp")
 end)
 
+test("patch files and Arc diff views share the diff filetype backgrounds", function()
+    local ns = vim.api.nvim_create_namespace("diff_background")
+    local function backgrounds(buf)
+        local groups = {}
+        for _, mark in ipairs(vim.api.nvim_buf_get_extmarks(buf, ns, 0, -1, { details = true })) do
+            groups[mark[2] + 1] = mark[4].line_hl_group
+        end
+        return groups
+    end
+
+    local lines = {
+        "--- a/x", "+++ b/x", "@@ -1,2 +1,2 @@", " context",
+        "--- old", "\\ No newline at end of file", "+++ new",
+        "--- a/y", "+++ b/y", "@@ -0,0 +1 @@", "+added",
+    }
+    local expected = { [5] = "DiffDelete", [7] = "DiffAdd", [11] = "DiffAdd" }
+    local path = vim.fn.tempname() .. ".patch"
+    vim.fn.writefile(lines, path)
+    vim.cmd.edit(vim.fn.fnameescape(path))
+    local patch = vim.api.nvim_get_current_buf()
+    eq(backgrounds(patch), expected)
+    vim.api.nvim_buf_set_lines(patch, 4, 7, false, { " same" })
+    vim.api.nvim_exec_autocmds("TextChangedI", { buffer = patch })
+    eq(backgrounds(patch), { [9] = "DiffAdd" })
+    vim.cmd("edit!")
+    eq(backgrounds(patch), expected)
+    vim.bo[patch].filetype = "text"
+    eq(backgrounds(patch), {})
+
+    local diff = require("arc.diff")
+    local view = diff.scratch("arc://test-diff", table.concat(lines, "\n"))
+    eq(backgrounds(view), expected)
+    eq(diff.scratch("arc://test-diff", "@@ -1 +0,0 @@\n-gone"), view)
+    eq(backgrounds(view), { [2] = "DiffDelete" })
+    vim.api.nvim_buf_delete(view, { force = true })
+    vim.api.nvim_buf_delete(patch, { force = true })
+    os.remove(path)
+end)
+
 -- --------------------------------------------------------------- colorscheme
 
 test("dide is the active colorscheme", function()
