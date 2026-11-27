@@ -103,6 +103,32 @@ test("habit-breaker keys are bound", function()
     end
 end)
 
+test("insert completion keys open cmp and move its highlight without inserting text", function()
+    local cmp = require("cmp")
+    local buf = vim.api.nvim_create_buf(false, true)
+    vim.api.nvim_set_current_buf(buf)
+    vim.api.nvim_buf_set_lines(buf, 0, -1, false, { "alpha beta", "typed " })
+    vim.api.nvim_win_set_cursor(0, { 2, 0 })
+
+    local snapshots = {}
+    vim.keymap.set("i", "<F12>", function()
+        if vim.wait(1000, cmp.visible) and vim.fn.pumvisible() == 0 then
+            table.insert(snapshots, { cmp.get_selected_index() or 0, vim.api.nvim_get_current_line() })
+        end
+    end, { buffer = buf })
+    local showmode = vim.o.showmode
+    vim.o.showmode = false
+    vim.api.nvim_feedkeys(vim.keycode("A<C-n><F12><C-n><F12><C-p><F12><Esc>"), "xt", false)
+    vim.api.nvim_feedkeys(vim.keycode("A<C-p><F12><Esc>"), "xt", false)
+    vim.api.nvim_feedkeys(vim.keycode("A<C-x><C-n><C-x><C-u><C-x>s<Esc>"), "xt", false)
+    vim.o.showmode = showmode
+    local line = vim.api.nvim_get_current_line()
+    vim.api.nvim_buf_delete(buf, { force = true })
+
+    eq(snapshots, { { 0, "typed " }, { 1, "typed " }, { 0, "typed " }, { 0, "typed " } })
+    eq(line, "typed ", "disabled <C-x> chords edited the line")
+end)
+
 test("<C-l> switches russian in its buffer only, a new buffer starts latin", function()
     local buf = vim.api.nvim_create_buf(false, true)
     vim.api.nvim_set_current_buf(buf)

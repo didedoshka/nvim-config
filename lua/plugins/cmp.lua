@@ -36,15 +36,32 @@ return {
             },
         })
 
+        vim.keymap.set("i", "<C-n>", function()
+            if not cmp.select_next_item({ behavior = cmp.SelectBehavior.Select }) then
+                cmp.complete()
+            end
+        end, { desc = "complete or select (n)ext item" })
+        vim.keymap.set("i", "<C-p>", function()
+            if not cmp.select_prev_item({ behavior = cmp.SelectBehavior.Select }) then
+                cmp.complete()
+            end
+        end, { desc = "complete or select (p)revious item" })
+
+        -- Consume the whole completion chord so e.g. <C-x><C-u> cannot erase typed text.
+        local disable_completion = { desc = "disable native completion (<C-x>)" }
+        vim.keymap.set("i", "<C-x>", "<Nop>", disable_completion)
+        for _, suffix in ipairs({
+            "<C-d>", "<C-f>", "<C-i>", "<Tab>", "<S-Tab>", "<C-k>", "<C-l>", "<C-n>", "<C-o>", "<C-p>",
+            "<C-q>", "<C-r>", "<C-s>", "s", "<C-t>", "<C-u>", "<C-v>", "<C-z>", "<C-]>",
+        }) do
+            vim.keymap.set("i", "<C-x>" .. suffix, "<Nop>", disable_completion)
+        end
+        vim.keymap.set("i", "<C-x><C-e>", "<C-x><C-e>", { desc = "scroll up (<C-x><C-e>)" })
+        vim.keymap.set("i", "<C-x><C-y>", "<C-x><C-y>", { desc = "scroll down (<C-x><C-y>)" })
+
         local cmp_mapping = {
-            ['<C-n>'] = {
-                i = cmp.mapping.select_next_item({ behavior = cmp.SelectBehavior.Select }),
-                c = cmp.mapping.select_next_item({ behavior = cmp.SelectBehavior.Select }),
-            },
-            ['<C-p>'] = {
-                i = cmp.mapping.select_prev_item({ behavior = cmp.SelectBehavior.Select }),
-                c = cmp.mapping.select_prev_item({ behavior = cmp.SelectBehavior.Select }),
-            },
+            ['<C-n>'] = { c = cmp.mapping.select_next_item({ behavior = cmp.SelectBehavior.Select }) },
+            ['<C-p>'] = { c = cmp.mapping.select_prev_item({ behavior = cmp.SelectBehavior.Select }) },
             ['<C-y>'] = {
                 i = cmp.mapping.confirm({ select = true }),
                 c = cmp.mapping.confirm({ select = true }),
