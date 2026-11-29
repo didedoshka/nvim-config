@@ -163,6 +163,8 @@ return
 
         vim.lsp.enable("gopls")
 
+        vim.lsp.enable("hls")
+
         -- solidity: the language server built into forge (mise's foundry)
         vim.lsp.config("forge_lsp", {
             cmd = { "forge", "lsp", "--stdio" },
