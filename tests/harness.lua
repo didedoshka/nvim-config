@@ -44,6 +44,31 @@ function M.root()
     return vim.fs.dirname(vim.fs.dirname(this))
 end
 
+-- An in-process language server that advertises the capabilities used by the LSP keymaps.
+function M.attach_stub_lsp(bufnr)
+    local function stub(_)
+        local closing = false
+        return {
+            request = function(method, _, handler)
+                if method == "initialize" then
+                    handler(nil, { capabilities = {
+                        inlayHintProvider = true,
+                        documentSymbolProvider = true,
+                    } })
+                else
+                    handler(nil, nil)
+                end
+                return true, 1
+            end,
+            notify = function() return true end,
+            is_closing = function() return closing end,
+            terminate = function() closing = true end,
+        }
+    end
+    local id = vim.lsp.start({ name = "test-lsp", cmd = stub }, { bufnr = bufnr })
+    return id and vim.wait(2000, function() return #vim.lsp.get_clients({ bufnr = bufnr, id = id }) > 0 end)
+end
+
 function M.finish(label)
     local total = M.passed + M.failed
     if M.failed > 0 then

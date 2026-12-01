@@ -201,7 +201,6 @@ Once a server attaches (the keys are buffer-local):
 | `<Space>d` | the line's diagnostics in a float |
 | `[d` `]d` | previous / next diagnostic, with its float |
 | `<Space>j` | workspace diagnostics in fzf-lua (`ctrl-q` to quickfix) |
-| `<Space>v` | inlay hints on / off (on by default where the server has them) |
 | `<Space>k` | clangd: switch between source and header |
 
 Neovim's own LSP keys work here too: `grn` typed in one go still reaches rename despite the

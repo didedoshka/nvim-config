@@ -356,9 +356,7 @@ return
                     -- hint_inline = function() return "inline" end,
                 }, bufnr)
 
-                -- turn inlay_hint on
                 if client.server_capabilities.inlayHintProvider then
-                    vim.lsp.inlay_hint.enable(true, { bufnr = bufnr })
                     vim.keymap.set("n", "<leader>v", function()
                         vim.lsp.inlay_hint.enable(not vim.lsp.inlay_hint.is_enabled({ bufnr = bufnr }), { bufnr = bufnr })
                     end, { buffer = bufnr, desc = "toggle inlay hints" })

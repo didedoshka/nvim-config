@@ -20,31 +20,9 @@ local modes = arg[2] and { arg[2] } or { "n", "i", "v", "x", "s", "o", "t", "c" 
 prefix = prefix:gsub("<[lL]eader>", vim.g.mapleader or "\\")
 prefix = vim.api.nvim_replace_termcodes(prefix, true, true, true)
 
--- A language server that speaks just enough to attach. `cmd` as a function
--- keeps it in-process: no executable, no stdio, nothing to clean up.
-local function stub(_)
-    local closing = false
-    return {
-        request = function(method, _, handler)
-            if method == "initialize" then
-                handler(nil, { capabilities = {
-                    inlayHintProvider = true,
-                    documentSymbolProvider = true,
-                } })
-            else
-                handler(nil, nil)
-            end
-            return true, 1
-        end,
-        notify = function() return true end,
-        is_closing = function() return closing end,
-        terminate = function() closing = true end,
-    }
-end
-
+local h = dofile(vim.fs.dirname(debug.getinfo(1, "S").source:sub(2)) .. "/harness.lua")
 local lsp_buf = vim.api.nvim_create_buf(false, true)
-vim.lsp.start({ name = "keymap_dump", cmd = stub }, { bufnr = lsp_buf })
-if not vim.wait(2000, function() return #vim.lsp.get_clients({ bufnr = lsp_buf }) > 0 end) then
+if not h.attach_stub_lsp(lsp_buf) then
     print("-- warning: stub LSP never attached; buffer-local maps are missing")
 end
 

@@ -98,6 +98,19 @@ end)
 
 -- ------------------------------------------------------------------- keymaps
 
+test("inlay hints start off and <Space>v toggles them in the buffer", function()
+    local buf = vim.api.nvim_create_buf(false, true)
+    vim.api.nvim_set_current_buf(buf)
+    ok(h.attach_stub_lsp(buf), "stub LSP did not attach")
+    local filter = { bufnr = buf }
+    eq(vim.lsp.inlay_hint.is_enabled(filter), false)
+    vim.api.nvim_feedkeys(" v", "xt", false)
+    eq(vim.lsp.inlay_hint.is_enabled(filter), true)
+    vim.api.nvim_feedkeys(" v", "xt", false)
+    eq(vim.lsp.inlay_hint.is_enabled(filter), false)
+    vim.api.nvim_buf_delete(buf, { force = true })
+end)
+
 test("habit-breaker keys are bound", function()
     for _, key in ipairs({ "s", "S" }) do
         for _, mode in ipairs({ "n", "v" }) do
