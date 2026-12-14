@@ -14,6 +14,8 @@ return
         fzf_lua.setup({
             "ivy",
             fzf_colors = { true },
+            -- Measuring the full preview height took 81s on a 4,661-line Markdown changelog with concealment.
+            winopts = { preview = { scrollbar = false } },
             hls = {
                 -- normal         = "Normal",
                 -- border         = "Normal",
@@ -28,10 +30,6 @@ return
                 cursorline     = "CurSearch",
                 -- cursorlinenr   = "Normal",
                 -- search         = "Normal",
-                -- scrollborder_e = "Normal",
-                -- scrollborder_f = "Normal",
-                -- scrollfloat_e  = "Normal",
-                -- scrollfloat_f  = "Normal",
                 -- help_normal    = "Normal",
                 -- help_border    = "Normal",
                 header_bind    = "Normal",

@@ -187,6 +187,14 @@ test("fzf keeps a query history per picker and <leader>l resumes", function()
         "files picker --history is " .. vim.inspect(hist))
 end)
 
+test("fzf pickers skip the preview scrollbar", function()
+    local config = require("fzf-lua.config")
+    for _, picker in ipairs({ "files", "grep", "buffers" }) do
+        local opts = config.normalize_opts({}, picker)
+        eq(opts.winopts.preview.scrollbar, false, picker)
+    end
+end)
+
 test("range-taking keymaps are also bound in visual mode", function()
     for _, key in ipairs({ "<leader>y", "<leader>al" }) do
         local lhs = vim.api.nvim_replace_termcodes(key, true, false, true)
