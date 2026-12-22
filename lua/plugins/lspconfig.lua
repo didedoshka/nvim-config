@@ -163,6 +163,11 @@ return
 
         vim.lsp.enable("gopls")
 
+        vim.lsp.config("hls", {
+            settings = {
+                haskell = { formattingProvider = "fourmolu" },
+            },
+        })
         vim.lsp.enable("hls")
 
         -- solidity: the language server built into forge (mise's foundry)

@@ -42,8 +42,9 @@ test("custom filetype rules match", function()
     eq(vim.filetype.match({ filename = "widget.h.inc" }), "cpp")
 end)
 
-test("Haskell Language Server is enabled", function()
+test("Haskell Language Server is enabled and uses Fourmolu", function()
     ok(vim.lsp.is_enabled("hls"), "hls is disabled")
+    eq(vim.lsp.config.hls.settings.haskell.formattingProvider, "fourmolu")
 end)
 
 test("patch files and Arc diff views share the diff filetype backgrounds", function()
