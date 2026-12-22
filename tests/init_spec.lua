@@ -92,6 +92,47 @@ test("dide is the active colorscheme", function()
     eq(vim.g.colors_name, "dide")
 end)
 
+local function dide_colors(lang, lines)
+    local buf = vim.api.nvim_create_buf(false, true)
+    vim.api.nvim_set_current_buf(buf)
+    vim.api.nvim_buf_set_lines(buf, 0, -1, false, lines)
+    vim.api.nvim_exec_autocmds("FileType", { group = "SemanticHighlighting", pattern = lang })
+    local ns = vim.api.nvim_get_namespaces()["SemanticHighlighting" .. buf]
+    ok(vim.wait(1000, function()
+        return #vim.api.nvim_buf_get_extmarks(buf, ns, 0, -1, {}) > 0
+    end), "no didecolors highlights for " .. lang)
+
+    local colors = {}
+    for _, mark in ipairs(vim.api.nvim_buf_get_extmarks(buf, ns, 0, -1, { details = true })) do
+        local _, row, col, details = unpack(mark)
+        local text = vim.api.nvim_buf_get_text(buf, row, col, details.end_row, details.end_col, {})[1]
+        colors[row + 1] = colors[row + 1] or {}
+        colors[row + 1][text] = details.hl_group
+    end
+    vim.api.nvim_buf_delete(buf, { force = true })
+    return colors
+end
+
+test("dide colors the Haskell function name without coloring its entire signature", function()
+    if not vim.list_contains(require("nvim-treesitter").get_installed(), "haskell") then return end
+    local signature = "average :: [Int] -> Int"
+    local colors = dide_colors("haskell", { signature, "average xs = sum xs" })
+    ok(colors[1].average)
+    eq(colors[1].average, colors[2].average)
+    eq(colors[1][signature], nil)
+end)
+
+for _, lang in ipairs({ "c", "cpp" }) do
+    test("dide colors names inside " .. lang .. " macros and type descriptors", function()
+        if not vim.list_contains(require("nvim-treesitter").get_installed(), lang) then return end
+        local colors = dide_colors(lang, { "#define TOTAL (alpha + beta)", "int size = sizeof(const Foo *);" })
+        ok(colors[1].alpha and colors[1].beta)
+        ok(colors[2].Foo)
+        eq(colors[1]["(alpha + beta)"], nil)
+        eq(colors[2]["const Foo *"], nil)
+    end)
+end
+
 test("indent guides use the muted gray foreground", function()
     local guide = vim.api.nvim_get_hl(0, { name = "@ibl.indent.char.1", link = false })
     eq(guide.fg, 0x808080)

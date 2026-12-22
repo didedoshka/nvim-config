@@ -494,7 +494,16 @@ end
 
 local considered_variable = {
     "variable", "type", "property", "type.builtin", "function.call", "method", "variable.member", "module",
-    "function.method", "function.method.call", "function", "property" }
+    "function.method", "function.method.call", "function" }
+
+-- The queries capture whole signatures, types and macro bodies alongside individual names.
+local c_excluded = { type_descriptor = true, preproc_arg = true }
+local excluded_nodes = {
+    c = c_excluded,
+    cpp = c_excluded,
+    haskell = { signature = true },
+}
+
 local parsers = {}
 local ns = {}
 
@@ -504,12 +513,15 @@ end
 
 local function colorize(bufnr, start_row, end_row)
     vim.schedule(function()
-        if parsers[bufnr] == nil then
+        local parser = parsers[bufnr]
+        local namespace = ns[bufnr]
+        if not parser or not namespace then
             return
         end
 
-        parsers[bufnr]:parse(true)
-        parsers[bufnr]:for_each_tree(
+        parser:parse(true)
+        vim.api.nvim_buf_clear_namespace(bufnr, namespace, start_row, end_row)
+        parser:for_each_tree(
             function(tree, langtree)
                 local lang = langtree:lang()
                 local query = get_query(lang)
@@ -520,30 +532,19 @@ local function colorize(bufnr, start_row, end_row)
                 if to_print_hashes then
                     strings_hashes = {}
                 end
-                vim.api.nvim_buf_clear_namespace(bufnr, ns[bufnr], start_row, end_row)
-
-                for pattern, match, metadata in query:iter_matches(tree:root(), bufnr, start_row, end_row) do
-                    for id, nodes in pairs(match) do
-                        local name = query.captures[id]
-                        if vim.tbl_contains(considered_variable, name) then
-                            for _, node in ipairs(nodes) do
-                                local node_start_row, node_start_col, node_end_row, node_end_col = node:range()
-                                local variable = vim.api.nvim_buf_get_text(bufnr, node_start_row, node_start_col,
-                                    node_end_row, node_end_col, {})[1]
-                                -- print(variable, node_start_row, node_start_col, node_end_row, node_end_col)
-                                vim.schedule(function()
-                                    vim.api.nvim_buf_set_extmark(bufnr, ns[bufnr], node_start_row, node_start_col,
-                                        {
-                                            end_row = node_end_row,
-                                            end_col = node_end_col,
-                                            hl_group =
-                                                "SemanticHighlightingColor" .. get_color_number(variable),
-                                            priority = 200,
-                                            strict = false
-                                        })
-                                end)
-                            end
-                        end
+                local excluded = excluded_nodes[lang] or {}
+                for id, node in query:iter_captures(tree:root(), bufnr, start_row, end_row) do
+                    local name = query.captures[id]
+                    if vim.tbl_contains(considered_variable, name) and not excluded[node:type()] then
+                        local row, col, last_row, last_col = node:range()
+                        local variable = vim.api.nvim_buf_get_text(bufnr, row, col, last_row, last_col, {})[1]
+                        vim.api.nvim_buf_set_extmark(bufnr, namespace, row, col, {
+                            end_row = last_row,
+                            end_col = last_col,
+                            hl_group = "SemanticHighlightingColor" .. get_color_number(variable),
+                            priority = 200,
+                            strict = false,
+                        })
                     end
                 end
 
