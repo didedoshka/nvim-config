@@ -218,6 +218,13 @@ test("TermOpen numbers real terminals but not fzf's picker", function()
     eq(open_term("fzf"), false, "fzf's terminal should keep its minimal style")
 end)
 
+test("xX closes finished Liter output buffers", function()
+    local buf = vim.api.nvim_create_buf(false, true)
+    vim.api.nvim_buf_set_name(buf, "liter://finished")
+    require("liter").source.verbs.X()
+    ok(not vim.api.nvim_buf_is_valid(buf), "finished Liter buffer is still open")
+end)
+
 test("fzf keeps a query history per picker and <leader>l resumes", function()
     local lhs = vim.api.nvim_replace_termcodes("<leader>l", true, false, true)
     ok(vim.fn.maparg(lhs, "n") ~= "", "<leader>l (resume last picker) not bound")

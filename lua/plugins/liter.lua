@@ -3,7 +3,8 @@ return {
     dev = true,
     dependencies = { "mfussenegger/nvim-dap" },
     config = function()
-        require("liter").setup({
+        local liter = require("liter")
+        liter.setup({
             -- machine side of the `debug("gdb" or "lldb", ...)` primitive: the
             -- adapters (gdb with its arc quirks) live in plugins/dap.lua;
             -- .liter.lua files pick one and supply only program/args/cwd
@@ -19,13 +20,7 @@ return {
             },
         })
 
-        -- x is the liter layer (the layer-key inventory in notes/ideas.md):
-        -- opens the fzf-pin picker over tasks and params; x<key> activates a
-        -- pinned one (a free key pins the highlighted entry), xC config,
-        -- xO last output, xR re-run, xi search; ctrl-c in a liter:// buffer
-        -- kills its task
-        vim.keymap.set("n", "x", function()
-            require("liter").layer()
-        end, { desc = "liter" })
+        liter.source.verbs.X = liter.close_all
+        vim.keymap.set("n", "x", liter.layer, { desc = "liter (x)" })
     end,
 }
