@@ -145,11 +145,8 @@ vim.opt.scrollback = 100000
 vim.cmd.colorscheme('dide')
 
 vim.go.guicursor = "n-v-c-sm:block,i-ci-ve:ver25,r-cr-o:hor20,t:block-blinkon500-blinkoff500-TermCursor,a:Cursor"
-vim.diagnostic.config({ virtual_text = true })
-vim.keymap.set("n", "<leader>D", function()
-    vim.diagnostic.enable(not vim.diagnostic.is_enabled())
-    require("lualine").refresh()
-end, { desc = "toggle (D)iagnostics" })
+require("diagnostics").setup()
+vim.keymap.set("n", "<leader>D", "<cmd>LspDiagnosticsToggle<cr>", { desc = "toggle (D)iagnostics" })
 
 vim.keymap.set("n", "<leader>m", "<cmd>restart<cr>", { desc = "restart nvim" })
 

@@ -109,7 +109,7 @@ return {
                     { "filename",   path = 1 },
                     -- { "branch" },
                     -- { "diff" },
-                    { "diagnostics", cond = vim.diagnostic.is_enabled },
+                    { "diagnostics", cond = vim.diagnostic.is_enabled, sources = { require("diagnostics").counts } },
                     {},
                 },
                 lualine_x = {

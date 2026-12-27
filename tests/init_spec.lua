@@ -140,25 +140,53 @@ end)
 
 -- ------------------------------------------------------------------- keymaps
 
-test("<Space>D toggles diagnostics globally without detaching the LSP", function()
+test(":LspDiagnosticsToggle filters severities and <Space>D switches between none and all", function()
     local buf = vim.api.nvim_create_buf(false, true)
     vim.api.nvim_set_current_buf(buf)
     ok(h.attach_stub_lsp(buf), "stub LSP did not attach")
     local client = vim.lsp.get_clients({ bufnr = buf, name = "test-lsp" })[1]
     local ns = vim.lsp.diagnostic.get_namespace(client.id)
-    vim.diagnostic.set(ns, buf, { { lnum = 0, col = 0, message = "test error", severity = vim.diagnostic.severity.ERROR } })
-    local function error_visible()
-        return require("lualine").statusline(true):find("E:1", 1, true) ~= nil
+    local names = { "error", "warn", "info", "hint" }
+    eq(vim.fn.getcompletion("LspDiagnosticsToggle ", "cmdline"), names)
+    eq(vim.fn.getcompletion("LspDiagnosticsToggle w", "cmdline"), { "warn" })
+    vim.api.nvim_buf_set_lines(buf, 0, -1, false, names)
+    local diagnostics = {}
+    for i, name in ipairs(names) do
+        diagnostics[i] = { lnum = i - 1, col = 0, end_col = 1, message = name, severity = vim.diagnostic.severity[name:upper()] }
+    end
+    vim.diagnostic.set(ns, buf, diagnostics)
+
+    local function check(expected)
+        eq(vim.diagnostic.is_enabled(), expected ~= "")
+        eq(#vim.diagnostic.get(buf), 4)
+        ok(vim.lsp.buf_is_attached(buf, client.id))
+        local status = require("lualine").statusline(true)
+        for i, name in ipairs(names) do
+            local letter = name:sub(1, 1):upper()
+            local visible = expected:find(letter, 1, true) ~= nil
+            eq(status:find(letter .. ":1", 1, true) ~= nil, visible, name .. " count")
+            local text = vim.api.nvim_buf_get_extmarks(buf, -1, { i - 1, 0 }, { i - 1, -1 }, { type = "virt_text" })
+            eq(#text > 0, visible, name .. " virtual text")
+        end
     end
 
-    eq(error_visible(), true)
+    check("EWIH")
+    vim.cmd("LspDiagnosticsToggle warn")
+    check("EIH")
     vim.api.nvim_feedkeys(" D", "xt", false)
-    eq(vim.diagnostic.is_enabled(), false)
-    eq(error_visible(), false)
-    ok(vim.lsp.buf_is_attached(buf, client.id))
+    check("")
     vim.api.nvim_feedkeys(" D", "xt", false)
-    eq(vim.diagnostic.is_enabled(), true)
-    eq(error_visible(), true)
+    check("EWIH")
+    vim.cmd("LspDiagnosticsToggle")
+    vim.cmd("LspDiagnosticsToggle error")
+    check("E")
+    vim.cmd("LspDiagnosticsToggle hint")
+    check("EH")
+    vim.cmd("LspDiagnosticsToggle error")
+    vim.cmd("LspDiagnosticsToggle hint")
+    check("")
+    vim.cmd("LspDiagnosticsToggle")
+    check("EWIH")
     vim.api.nvim_buf_delete(buf, { force = true })
 end)
 

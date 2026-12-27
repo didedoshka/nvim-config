@@ -5,8 +5,6 @@
 -- lua/plugins/ (their config functions already ran -- that is :Restart
 -- territory), or remove things: a deleted keymap stays mapped until restart.
 vim.api.nvim_create_user_command("Reload", function()
-    -- gdb_bt_qf is the one config module init.lua require()s; drop it from the
-    -- cache so edits to it load too
     package.loaded["gdb_bt_qf"] = nil
     local lazy = require("lazy")
     local setup = lazy.setup
