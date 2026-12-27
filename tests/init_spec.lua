@@ -47,6 +47,24 @@ test("Haskell Language Server is enabled and uses Fourmolu", function()
     eq(vim.lsp.config.hls.settings.haskell.formattingProvider, "fourmolu")
 end)
 
+test("HLS suppresses only name shadowing and clears stale diagnostics", function()
+    local buf = vim.api.nvim_create_buf(false, true)
+    vim.api.nvim_buf_set_name(buf, vim.fn.tempname())
+    local publish = vim.lsp.config.hls.handlers["textDocument/publishDiagnostics"]
+    local uri = vim.uri_from_bufnr(buf)
+    local pos = { line = 0, character = 0 }
+    local range = { start = pos, ["end"] = pos }
+    local shadow = { range = range, code = "GHC-63397", message = "Name shadowing" }
+    local unused = { range = range, code = "GHC-66111", message = "Unused import" }
+    publish(nil, { uri = uri, diagnostics = { shadow, unused } }, { client_id = -1 })
+    local diagnostics = vim.diagnostic.get(buf)
+    eq(#diagnostics, 1)
+    eq(diagnostics[1].code, unused.code)
+    publish(nil, { uri = uri, diagnostics = { shadow } }, { client_id = -1 })
+    eq(vim.diagnostic.get(buf), {})
+    vim.api.nvim_buf_delete(buf, { force = true })
+end)
+
 test("patch files and Arc diff views share the diff filetype backgrounds", function()
     local ns = vim.api.nvim_create_namespace("diff_background")
     local function backgrounds(buf)

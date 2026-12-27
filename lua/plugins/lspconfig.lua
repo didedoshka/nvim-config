@@ -167,6 +167,14 @@ return
             settings = {
                 haskell = { formattingProvider = "fourmolu" },
             },
+            handlers = {
+                ["textDocument/publishDiagnostics"] = function(err, result, ctx)
+                    result.diagnostics = vim.tbl_filter(function(d)
+                        return d.code ~= "GHC-63397" -- -Wname-shadowing
+                    end, result.diagnostics)
+                    return vim.lsp.diagnostic.on_publish_diagnostics(err, result, ctx)
+                end,
+            },
         })
         vim.lsp.enable("hls")
 
