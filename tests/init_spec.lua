@@ -140,6 +140,28 @@ end)
 
 -- ------------------------------------------------------------------- keymaps
 
+test("<Space>D toggles diagnostics globally without detaching the LSP", function()
+    local buf = vim.api.nvim_create_buf(false, true)
+    vim.api.nvim_set_current_buf(buf)
+    ok(h.attach_stub_lsp(buf), "stub LSP did not attach")
+    local client = vim.lsp.get_clients({ bufnr = buf, name = "test-lsp" })[1]
+    local ns = vim.lsp.diagnostic.get_namespace(client.id)
+    vim.diagnostic.set(ns, buf, { { lnum = 0, col = 0, message = "test error", severity = vim.diagnostic.severity.ERROR } })
+    local function error_visible()
+        return require("lualine").statusline(true):find("E:1", 1, true) ~= nil
+    end
+
+    eq(error_visible(), true)
+    vim.api.nvim_feedkeys(" D", "xt", false)
+    eq(vim.diagnostic.is_enabled(), false)
+    eq(error_visible(), false)
+    ok(vim.lsp.buf_is_attached(buf, client.id))
+    vim.api.nvim_feedkeys(" D", "xt", false)
+    eq(vim.diagnostic.is_enabled(), true)
+    eq(error_visible(), true)
+    vim.api.nvim_buf_delete(buf, { force = true })
+end)
+
 test("inlay hints start off and <Space>v toggles them in the buffer", function()
     local buf = vim.api.nvim_create_buf(false, true)
     vim.api.nvim_set_current_buf(buf)
