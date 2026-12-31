@@ -13,6 +13,13 @@ return
 
         dm.plugins.ui_auto_toggle.enabled = false
 
+        -- Older checkouts expose only toggle. Pressing <bs> twice must keep debug mode on.
+        local enable = dm.mode.enable or function()
+            if not require("debugmaster.debug.mode").is_active() then
+                dm.mode.toggle()
+            end
+        end
+
         -- No <bs>{key} one-shots: any mapping under <bs> would make a lone <bs>
         -- wait out timeoutlen before toggling. Sticky mode instead -- cheaper
         -- for a stepping run, one extra <Esc> for a drive-by command.
@@ -20,7 +27,7 @@ return
         -- inside it), the commands consuming it live inside as visual maps, so
         -- select -> <bs> -> p needs a visual toggle. The callback runs like
         -- <Cmd>, so the selection survives it.
-        vim.keymap.set({ "n", "v" }, "<bs>", dm.mode.enable, { desc = "enable debug mode" })
+        vim.keymap.set({ "n", "v" }, "<bs>", enable, { desc = "enable debug mode" })
         vim.keymap.set("n", "<Esc>", dm.mode.disable, { desc = "leave debug mode" })
 
         vim.fn.sign_define('DapBreakpoint',
@@ -51,6 +58,7 @@ return
         -- Measured on a yt test binary: with the rule up front the same pending
         -- breakpoint binds the moment symbols arrive, without it it never does.
         local function arc_root()
+            if vim.fn.executable("arc") == 0 then return end
             local out = vim.fn.system({ "arc", "root" })
             return vim.v.shell_error == 0 and vim.trim(out) or nil
         end

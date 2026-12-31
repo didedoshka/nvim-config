@@ -158,6 +158,46 @@ end)
 
 -- ------------------------------------------------------------------- keymaps
 
+test("Backspace enters debug mode and keeps the visual selection", function()
+    local mode = require("debugmaster.debug.mode")
+    vim.api.nvim_feedkeys(vim.keycode("<BS><BS>"), "xt", false)
+    ok(mode.is_active())
+    vim.api.nvim_feedkeys(vim.keycode("<Esc>"), "xt", false)
+    ok(not mode.is_active())
+    vim.api.nvim_feedkeys(vim.keycode("v<BS>"), "xt", false)
+    ok(mode.is_active())
+    eq(vim.fn.mode(), "v")
+    vim.api.nvim_feedkeys(vim.keycode("<Esc><Esc>"), "xt", false)
+    ok(not mode.is_active())
+end)
+
+test("debugmaster without mode.enable still enters only once", function()
+    local mode = require("debugmaster.debug.mode")
+    local dm = require("debugmaster")
+    local enable = dm.mode.enable
+    dm.mode.enable = nil
+    local passed, err = pcall(require("plugins.dap").config)
+    dm.mode.enable = enable
+    local enter = vim.fn.maparg("<BS>", "n", false, true).callback
+    require("plugins.dap").config()
+    ok(passed, err)
+    enter()
+    enter()
+    ok(mode.is_active())
+    dm.mode.disable()
+end)
+
+test("the GDB adapter works without the arc CLI", function()
+    local adapter
+    local path = vim.env.PATH
+    vim.env.PATH = ""
+    local passed, err = pcall(require("dap").adapters.gdb, function(config) adapter = config end)
+    vim.env.PATH = path
+    ok(passed, err)
+    eq(adapter.command, "gdb")
+    ok(not table.concat(adapter.args, " "):find("set substitute-path", 1, true))
+end)
+
 test(":LspDiagnosticsToggle filters severities and <Space>D switches between none and all", function()
     local buf = vim.api.nvim_create_buf(false, true)
     vim.api.nvim_set_current_buf(buf)
