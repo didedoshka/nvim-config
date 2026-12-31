@@ -4,7 +4,7 @@ return
 
     dependencies = {
         {
-            url = "https://codeberg.org/andyg/leap.nvim",
+            url = "https://git.disroot.org/andyg/leap.nvim",
             commit = "28d0d30f20",
         },
         "tpope/vim-repeat",

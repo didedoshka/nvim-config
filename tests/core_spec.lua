@@ -193,6 +193,15 @@ test("dide colorscheme applies", function()
     eq(vim.g.colors_name, "dide")
 end)
 
+test("dide handles Lazy's installer before nvim-treesitter is installed", function()
+    vim.cmd.colorscheme("dide")
+    for _, ft in ipairs({ "lazy_backdrop", "lazy" }) do
+        vim.v.errmsg = ""
+        vim.api.nvim_exec_autocmds("FileType", { group = "SemanticHighlighting", pattern = ft })
+        eq(vim.v.errmsg, "", ft)
+    end
+end)
+
 test("dide sets the documented light background", function()
     vim.cmd.colorscheme("dide")
     local normal = vim.api.nvim_get_hl(0, { name = "Normal" })

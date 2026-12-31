@@ -596,6 +596,8 @@ local function start_treesitter_semantic_highlighting(bufnr, lang)
 end
 
 local function check_and_start_semantic_highlighting(filetype, bufnr)
+    -- Lazy opens these buffers while nvim-treesitter is still downloading.
+    if filetype == "lazy" or filetype == "lazy_backdrop" then return end
     local lang = vim.treesitter.language.get_lang(filetype)
     local installed_langs = require('nvim-treesitter').get_installed()
     local is_installed = vim.tbl_contains(installed_langs, lang)

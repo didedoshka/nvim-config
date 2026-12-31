@@ -324,7 +324,7 @@ require("lazy").setup({
 
     -- arcadia work inside nvim (:ArcGrep, :ArcFzfPrs, :ArcPrView, :ArcBlame, ...), local checkout
     {
-        "didedoshka/arc.nvim",
+        "git@github.com:didedoshka/arc.nvim.git",
         dev = true,
         config = function()
             require("arc").setup({ base = "app/build-cache/hot" })
